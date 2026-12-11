@@ -11,5 +11,5 @@ RUN useradd -m dancecoach && mkdir -p /app/data /app/models && chown -R dancecoa
 USER dancecoach
 ENV DATA_DIR=/app/data MODELS_DIR=/app/models POSE_MODEL_AUTO_DOWNLOAD=true
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD sh -c "python -c \"import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT','8000') + '/api/v1/health')\""
+CMD ["sh", "-c", "uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
