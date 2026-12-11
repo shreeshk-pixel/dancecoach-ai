@@ -76,6 +76,18 @@ class PoseExtractor:
                 lm.close()
         self._video = self._image = None
 
+    def release_image(self) -> None:
+        """Close only the IMAGE-mode landmarker (frees native model memory)."""
+        if self._image is not None:
+            self._image.close()
+            self._image = None
+
+    def release_video(self) -> None:
+        """Close only the VIDEO-mode landmarker (frees native model memory)."""
+        if self._video is not None:
+            self._video.close()
+            self._video = None
+
     def __enter__(self) -> "PoseExtractor":
         return self
 

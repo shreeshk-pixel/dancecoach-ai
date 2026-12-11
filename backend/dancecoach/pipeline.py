@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import warnings as _warnings
 
+import ctypes
+import gc
 import json
 import logging
 import time
@@ -38,6 +40,23 @@ from .validation import probe, validate_light_and_person
 from .visualize.renderer import render_ghost_overlay, render_side_by_side
 
 log = logging.getLogger(__name__)
+
+
+def release_native_memory(extractor: object, method: str) -> None:
+    """Close one MediaPipe landmarker early and return freed heap pages to the OS.
+
+    Low-memory hosts (e.g. a 512 MB container) otherwise keep both landmarkers loaded for the
+    whole job and can run out of memory in later stages. The landmarker is re-created lazily
+    if the extractor is used again. Safe with test doubles that lack these methods.
+    """
+    fn = getattr(extractor, method, None)
+    if callable(fn):
+        fn()
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)  # glibc only; no-op elsewhere
+    except (OSError, AttributeError):
+        pass
 
 ProgressFn = Callable[[str, int], None]
 
@@ -186,15 +205,21 @@ def run_analysis(video_path: Path, ref_seq: PoseSequence, results_dir: Path, dif
     t = time.perf_counter()
     progress("validating", 2)
     pr0 = probe(video_path)
-    dec = validate_light_and_person(video_path, extractor.detect_people, s.validation_sample_frames,
-                                    s.min_detect_ratio, s.low_light_fail_luma, s.low_light_warn_luma)
+    try:
+        dec = validate_light_and_person(video_path, extractor.detect_people, s.validation_sample_frames,
+                                        s.min_detect_ratio, s.low_light_fail_luma, s.low_light_warn_luma)
+    finally:
+        release_native_memory(extractor, "release_image")
     for w in dec.warnings:
         warnings[w] = {"median_brightness": dec.details["median_brightness"]}
     timings["validating"] = time.perf_counter() - t
 
     t = time.perf_counter()
     progress("pose_extraction", 10)
-    seq = extractor.extract(video_path, lambda f: progress("pose_extraction", 10 + int(60 * f)))
+    try:
+        seq = extractor.extract(video_path, lambda f: progress("pose_extraction", 10 + int(60 * f)))
+    finally:
+        release_native_memory(extractor, "release_video")
     timings["pose_extraction"] = time.perf_counter() - t
     if seq.detected_ratio < s.min_detect_ratio:
         raise PipelineError("NO_PERSON_DETECTED", {"detected_ratio": round(seq.detected_ratio, 3),
