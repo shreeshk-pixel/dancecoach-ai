@@ -1,0 +1,93 @@
+classDiagram
+    direction LR
+    class AuthRouter
+    class RoutinesRouter
+    class AdminRoutinesRouter
+    class AnalysisRouter
+    class ProgressRouter
+    class MetaRouter
+    class HealthRouter
+
+    class AuthService {
+        +register(email, password, name) User
+        +login(email, password) Token
+        +guest() Token
+        +delete_account(user) None
+    }
+    class AnalysisService {
+        +submit(user, form, upload) SessionRef
+        +status(user, session_id) StatusView
+        +results(user, session_id) ResultsView
+        +delete_session(user, session_id) None
+        +delete_video(user, session_id) None
+    }
+    class RoutineService {
+        +list(filters) list
+        +get(routine_id) Routine
+        +ingest(admin, form, files) Routine
+        +deactivate(admin, routine_id) None
+    }
+    class ProgressService {
+        +summary(user) Summary
+        +timeseries(user, metric, range) list
+        +streak(user) int
+        +delete_history(user) None
+    }
+    class ReportService {
+        +build_pdf(user, session_id) bytes
+    }
+    class StorageService {
+        +session_tmp_dir(sid) Path
+        +safe_join(base, name) Path
+        +delete_tree(path) None
+        +move_to_retained(sid) Path
+    }
+    class MediaTokenService {
+        +sign(session_id, kind) str
+        +verify(token) Claims
+    }
+    class JobQueue {
+        <<interface>>
+        +enqueue(kind, entity_id) None
+        +recover_on_startup() None
+    }
+    class ProcessPoolJobQueue
+    class AnalysisWorker {
+        +run(session_id) None
+    }
+
+    class UserRepository
+    class RoutineRepository
+    class SessionRepository {
+        +create(session) AnalysisSession
+        +set_status(sid, status, stage, pct) None
+        +list_for_user(uid, page) list
+        +active_count(uid) int
+    }
+    class ResultRepository {
+        +save_results(sid, scores, feedback, joints, warnings) None
+        +load_results(sid) ResultBundle
+    }
+
+    AuthRouter --> AuthService
+    RoutinesRouter --> RoutineService
+    AdminRoutinesRouter --> RoutineService
+    AnalysisRouter --> AnalysisService
+    AnalysisRouter --> ReportService
+    AnalysisRouter --> MediaTokenService
+    ProgressRouter --> ProgressService
+    AnalysisService --> JobQueue
+    AnalysisService --> StorageService
+    AnalysisService --> SessionRepository
+    AnalysisService --> RoutineRepository
+    AnalysisService --> ResultRepository
+    AuthService --> UserRepository
+    RoutineService --> RoutineRepository
+    ProgressService --> SessionRepository
+    ProgressService --> ResultRepository
+    ReportService --> ResultRepository
+    JobQueue <|.. ProcessPoolJobQueue
+    ProcessPoolJobQueue --> AnalysisWorker
+    AnalysisWorker --> SessionRepository
+    AnalysisWorker --> ResultRepository
+    AnalysisWorker --> StorageService

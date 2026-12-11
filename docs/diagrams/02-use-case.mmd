@@ -1,0 +1,50 @@
+flowchart LR
+    LRN[["Learner"]]
+    ADM[["Admin"]]
+    LLM[["External LLM API - Claude, optional"]]
+
+    subgraph SYS["DanceCoach AI system boundary"]
+        UC1(["Register, log in, or continue as guest"])
+        UC2(["Browse reference library"])
+        UC3(["Submit video for analysis"])
+        UC3a(["Validate upload"])
+        UC4(["Track analysis progress"])
+        UC5(["View results dashboard"])
+        UC6(["Review problem moments, slow-motion loop"])
+        UC7(["Download PDF report"])
+        UC8(["View progress and history"])
+        UC9(["Delete my sessions and data"])
+        UC10(["Manage profile and privacy options"])
+        UC11(["Generate rule-based feedback"])
+        UC12(["Rewrite feedback in coaching tone"])
+        UC13(["Delete uploaded video after analysis"])
+        UC14(["Upload reference routine"])
+        UC15(["Edit or deactivate reference routine"])
+        UC16(["Build library from folder - CLI script"])
+    end
+
+    LRN --- UC1
+    LRN --- UC2
+    LRN --- UC3
+    LRN --- UC4
+    LRN --- UC5
+    LRN --- UC6
+    LRN --- UC7
+    LRN --- UC8
+    LRN --- UC9
+    LRN --- UC10
+    ADM -.->|"is also a"| LRN
+    ADM --- UC14
+    ADM --- UC15
+    ADM --- UC16
+    UC3 -.->|"include"| UC3a
+    UC3 -.->|"include"| UC11
+    UC3 -.->|"include"| UC13
+    UC12 -.->|"extend"| UC11
+    UC12 --- LLM
+    UC5 -.->|"include"| UC6
+
+    classDef actor fill:#2b2166,stroke:#ff5ca8,color:#ffffff
+    classDef uc fill:#141b3d,stroke:#2dd4bf,color:#e8eaf6
+    class LRN,ADM,LLM actor
+    class UC1,UC2,UC3,UC3a,UC4,UC5,UC6,UC7,UC8,UC9,UC10,UC11,UC12,UC13,UC14,UC15,UC16 uc

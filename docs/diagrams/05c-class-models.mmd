@@ -1,0 +1,89 @@
+classDiagram
+    direction LR
+    class User {
+        +int id
+        +str email
+        +str display_name
+        +str password_hash
+        +str role
+        +bool is_guest
+        +str timezone
+        +str preferred_difficulty
+        +bool default_retain_video
+        +datetime created_at
+    }
+    class ReferenceRoutine {
+        +int id
+        +str slug
+        +str title
+        +str style
+        +float bpm
+        +str difficulty
+        +float duration_s
+        +str ingest_status
+        +bool has_video
+        +bool has_audio
+        +str source
+        +int created_by
+    }
+    class AnalysisSession {
+        +str id
+        +int user_id
+        +int routine_id
+        +str difficulty
+        +str music_source
+        +bool retain_video
+        +bool mirror
+        +str status
+        +str stage
+        +int progress_pct
+        +str error_code
+        +str llm_status
+        +datetime video_deleted_at
+        +datetime created_at
+        +datetime finished_at
+    }
+    class MetricScore {
+        +int id
+        +str session_id
+        +str metric
+        +float score
+        +float weight
+        +bool available
+        +dict detail_json
+    }
+    class Feedback {
+        +int id
+        +str session_id
+        +int rank
+        +str kind
+        +str metric
+        +str joint
+        +int start_ms
+        +int end_ms
+        +float deviation
+        +str severity
+        +str text_template
+        +str text_coaching
+    }
+    class JointStat {
+        +str session_id
+        +str joint
+        +float mean_dev
+        +float max_dev
+        +float pct_yellow
+        +float pct_red
+    }
+    class SessionWarning {
+        +int id
+        +str session_id
+        +str code
+        +dict detail_json
+    }
+    User "1" --> "0..*" AnalysisSession : owns
+    ReferenceRoutine "1" --> "0..*" AnalysisSession : compared against
+    User "0..1" --> "0..*" ReferenceRoutine : uploads
+    AnalysisSession "1" *-- "0..*" MetricScore
+    AnalysisSession "1" *-- "0..*" Feedback
+    AnalysisSession "1" *-- "0..*" JointStat
+    AnalysisSession "1" *-- "0..*" SessionWarning

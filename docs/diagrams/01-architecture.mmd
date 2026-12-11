@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph CLIENT["1 Presentation layer - browser"]
+        SPA["React + Vite SPA<br/>Landing, Analyse, Results, Progress, Library, Login"]
+    end
+
+    subgraph APIL["2 API layer - FastAPI"]
+        MW["Middleware: CORS, request id, error handler, upload size guard, JWT or demo-guest dependency"]
+        RT["Routers v1: auth, meta, routines, admin routines, analysis, progress, health"]
+        MW --> RT
+    end
+
+    subgraph SVCL["3 Service layer"]
+        SV["AuthService, AnalysisService, RoutineService, ProgressService, ReportService, StorageService, MediaTokenService<br/>repositories are the only code that runs SQL"]
+    end
+
+    subgraph JOBL["4 Job layer"]
+        JQ["JobQueue interface"]
+        WK["Worker process - ProcessPool with 1 worker<br/>writes progress to DB, always cleans up in finally"]
+        JQ --> WK
+    end
+
+    subgraph PIPE["5 Pipeline package dancecoach - no web imports"]
+        direction LR
+        VAL["validation"] --> POSE["pose_extractor<br/>MediaPipe PoseLandmarker"] --> PRE["preprocess"] --> ALN["aligner<br/>banded DTW"] --> MET["metrics x5<br/>plus overall"] --> FBK["feedback<br/>ranker, templates, llm_client"] --> VIS["visualize<br/>draw, renderer"]
+        AUD["audio<br/>librosa beats"] --> MET
+    end
+
+    subgraph DATA["Data stores - local disk only"]
+        direction LR
+        DB[("SQLite<br/>users, routines, sessions, scores, feedback")]
+        TMP[("tmp_uploads<br/>deleted after analysis")]
+        REFS[("references<br/>media, pose.json, beats")]
+        RES[("results<br/>analysis.json, skeleton-only videos")]
+        RET[("retained<br/>opt-in only")]
+        MODEL[["models<br/>pose_landmarker .task, read-only"]]
+    end
+
+    EXT(["Claude API - optional<br/>numeric metrics and template text only<br/>never video or frames"])
+
+    SPA -->|"JSON, multipart upload, Range video"| APIL
+    APIL --> SVCL
+    SVCL -->|"enqueue session id"| JOBL
+    WK --> PIPE
+    SVCL --> DB
+    SVCL --> RES
+    WK --> DB
+    PIPE --> TMP
+    PIPE --> REFS
+    PIPE --> RES
+    PIPE --> MODEL
+    WK --> RET
+    FBK -.->|"optional, numbers only"| EXT
+    EXT -.->|"structured JSON reply"| FBK

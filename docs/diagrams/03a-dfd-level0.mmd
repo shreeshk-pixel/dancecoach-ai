@@ -1,0 +1,12 @@
+flowchart LR
+    LRN[/"Learner"/]
+    ADM[/"Admin"/]
+    LLM[/"External LLM API - optional"/]
+    SYS(("0<br/>DanceCoach AI<br/>system"))
+
+    LRN -->|"learner video, optional music, routine choice, difficulty, retain flag, credentials, delete requests"| SYS
+    SYS -->|"scores, feedback, result videos, PDF report, progress data, error messages"| LRN
+    ADM -->|"reference video, reference audio, style, BPM, difficulty"| SYS
+    SYS -->|"library list, ingest status"| ADM
+    SYS -->|"numeric metrics and derived text only"| LLM
+    LLM -->|"rewritten coaching text as JSON"| SYS

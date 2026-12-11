@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> queued: POST /analysis accepted
+    queued --> processing: worker picks job
+    queued --> failed: upload file missing at recovery
+    state processing {
+        [*] --> validating
+        validating --> pose_extraction
+        pose_extraction --> preprocessing
+        preprocessing --> alignment
+        alignment --> metrics
+        metrics --> feedback
+        feedback --> rendering
+        rendering --> [*]
+    }
+    processing --> done: results saved
+    processing --> failed: NO_PERSON_DETECTED, LOW_LIGHT, PIPELINE_ERROR, SERVER_RESTARTED
+    done --> [*]: cleanup runs
+    failed --> [*]: cleanup runs

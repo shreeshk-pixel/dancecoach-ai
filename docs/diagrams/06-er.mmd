@@ -1,0 +1,100 @@
+erDiagram
+    USER ||--o{ ANALYSIS_SESSION : "owns"
+    USER |o--o{ REFERENCE_ROUTINE : "uploads as admin"
+    REFERENCE_ROUTINE ||--o{ ANALYSIS_SESSION : "is compared against"
+    ANALYSIS_SESSION ||--o{ METRIC_SCORE : "has"
+    ANALYSIS_SESSION ||--o{ FEEDBACK : "has"
+    ANALYSIS_SESSION ||--o{ JOINT_STAT : "has"
+    ANALYSIS_SESSION ||--o{ SESSION_WARNING : "has"
+
+    USER {
+        integer id PK
+        text email UK "lower-case, NULL for guests"
+        text display_name
+        text password_hash "NULL for guests"
+        text role "learner or admin"
+        integer is_guest "0 or 1"
+        text timezone "IANA name, for streaks"
+        text preferred_difficulty
+        integer default_retain_video
+        text created_at
+    }
+    REFERENCE_ROUTINE {
+        integer id PK
+        text slug UK
+        text title
+        text style
+        real bpm "NULL if unknown"
+        text difficulty
+        real duration_s "NULL until ingest is ready"
+        integer has_video
+        integer has_audio
+        text ingest_status "processing, ready, failed"
+        text ingest_error_code
+        text source
+        text attribution
+        integer is_active
+        integer created_by FK "NULL allowed"
+        text created_at
+    }
+    ANALYSIS_SESSION {
+        text id PK "UUID4 string"
+        integer user_id FK
+        integer routine_id FK
+        text difficulty
+        text music_source "reference, upload, none"
+        integer retain_video
+        integer mirror
+        text status "queued, processing, done, failed"
+        text stage
+        integer progress_pct
+        text error_code "NULL unless failed"
+        text error_detail "JSON"
+        text llm_status
+        text scoring_version
+        real video_duration_s
+        integer video_size_bytes
+        text video_deleted_at "privacy audit timestamp"
+        text created_at
+        text finished_at
+    }
+    METRIC_SCORE {
+        integer id PK
+        text session_id FK
+        text metric "posture, synchronization, body_movement, rhythm, balance, overall"
+        real score "0 to 100, NULL if unavailable"
+        real weight "effective weight, NULL for overall"
+        integer available
+        text reason_code
+        text detail_json
+    }
+    FEEDBACK {
+        integer id PK
+        text session_id FK
+        integer rank
+        text kind "summary, issue, strength"
+        text metric
+        text joint
+        integer start_ms
+        integer end_ms
+        integer ref_start_ms
+        real deviation
+        text unit
+        text severity "good, minor, major"
+        text text_template
+        text text_coaching "LLM rewrite, NULL if none"
+    }
+    JOINT_STAT {
+        text session_id PK, FK
+        text joint PK
+        real mean_dev
+        real max_dev
+        real pct_yellow
+        real pct_red
+    }
+    SESSION_WARNING {
+        integer id PK
+        text session_id FK
+        text code
+        text detail_json
+    }

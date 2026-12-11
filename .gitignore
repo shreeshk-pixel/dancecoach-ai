@@ -1,0 +1,37 @@
+# --- PRIVATE viva prep: NEVER commit ---
+private/
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+# Node
+node_modules/
+frontend/dist/
+# Runtime data (videos, results, database)
+data/
+data/uploads/
+data/outputs/
+data/tmp_uploads/
+data/retained/
+data/results/
+data/references/
+*.db
+*.sqlite3
+*.sqlite3-*
+# Models and media (downloaded, licensed separately)
+models/
+*.task
+backend/tests/benchmark_media/
+reference_library_src/
+# Secrets
+.env
+.env.*
+!.env.example
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

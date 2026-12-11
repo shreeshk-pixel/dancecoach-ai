@@ -1,0 +1,124 @@
+classDiagram
+    direction LR
+    class AnalysisPipeline {
+        +run(job, on_progress) PipelineResult
+        -cleanup_hooks
+    }
+    class VideoValidator {
+        +probe(path) VideoInfo
+        +check_limits(info) None
+        +check_brightness(path) float
+        +check_detection(path) float
+    }
+    class PoseExtractor {
+        +extract(path, on_progress) PoseSequence
+        -build_landmarker() PoseLandmarker
+    }
+    class PoseSequence {
+        +landmarks ndarray T x 33 x 4
+        +timestamps_ms ndarray
+        +detected ndarray bool
+        +fps float
+        +world_landmarks optional
+    }
+    class Preprocessor {
+        +normalise(seq) PoseSequence
+        +fill_gaps(seq) PoseSequence
+        +smooth(seq) PoseSequence
+        +resample(seq, fps) PoseSequence
+        +trim_idle(seq) TrimResult
+        +mirror_lr(seq) PoseSequence
+    }
+    class Aligner {
+        <<interface>>
+        +align(learner, reference) AlignmentResult
+    }
+    class BandedExactDTW {
+        +band_ratio float
+        +align(learner, reference) AlignmentResult
+    }
+    class FastDTWAligner {
+        +radius int
+        +align(learner, reference) AlignmentResult
+    }
+    class AlignmentResult {
+        +path ndarray N x 2
+        +distance_norm float
+        +lag_ms ndarray
+        +band_hit_ratio float
+    }
+    class BeatTracker {
+        +beats(audio_path) BeatInfo
+        +velocity_peaks(seq) ndarray
+    }
+    class Metric {
+        <<abstract>>
+        +key str
+        +compute(ctx, cfg) MetricResult
+    }
+    class PostureMetric
+    class SynchronizationMetric
+    class BodyMovementMetric
+    class RhythmMetric
+    class BalanceMetric
+    class MetricResult {
+        +key str
+        +score float 0 to 100
+        +available bool
+        +detail dict
+    }
+    class OverallScorer {
+        +combine(results, weights) float
+        +renormalise(weights, unavailable) dict
+    }
+    class FeedbackRanker {
+        +rank(ctx, results) list
+    }
+    class TemplateFeedback {
+        +render(item) str
+    }
+    class LlmClient {
+        +enabled bool
+        +build_payload(items, scores) dict
+        +rewrite(payload) dict
+    }
+    class FeedbackItem {
+        +rank int
+        +metric str
+        +joint str
+        +start_ms int
+        +end_ms int
+        +deviation float
+        +severity str
+    }
+    class Renderer {
+        +side_by_side(ctx, out) Path
+        +ghost_overlay(ctx, out, background) Path
+        +encode_h264(frames, out) Path
+    }
+
+    AnalysisPipeline --> VideoValidator
+    AnalysisPipeline --> PoseExtractor
+    AnalysisPipeline --> Preprocessor
+    AnalysisPipeline --> Aligner
+    AnalysisPipeline --> BeatTracker
+    AnalysisPipeline --> Metric
+    AnalysisPipeline --> OverallScorer
+    AnalysisPipeline --> FeedbackRanker
+    AnalysisPipeline --> LlmClient
+    AnalysisPipeline --> Renderer
+    PoseExtractor ..> PoseSequence : creates
+    Preprocessor ..> PoseSequence : transforms
+    Aligner <|.. BandedExactDTW
+    Aligner <|.. FastDTWAligner
+    Aligner ..> AlignmentResult : creates
+    Metric <|-- PostureMetric
+    Metric <|-- SynchronizationMetric
+    Metric <|-- BodyMovementMetric
+    Metric <|-- RhythmMetric
+    Metric <|-- BalanceMetric
+    Metric ..> MetricResult : returns
+    FeedbackRanker ..> FeedbackItem : creates
+    TemplateFeedback ..> FeedbackItem : renders
+    LlmClient ..> FeedbackItem : rewrites text of
+    FeedbackRanker --> TemplateFeedback

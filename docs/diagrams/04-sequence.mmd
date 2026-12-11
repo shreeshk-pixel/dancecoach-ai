@@ -1,0 +1,74 @@
+sequenceDiagram
+    autonumber
+    actor U as Learner
+    participant FE as React SPA
+    participant API as FastAPI router
+    participant SVC as AnalysisService
+    participant FS as File store
+    participant DB as SQLite
+    participant Q as JobQueue
+    participant W as Worker process
+    participant PL as Pipeline modules
+    participant LLM as Claude API optional
+
+    U->>FE: choose routine, difficulty, music, file, tick consent
+    FE->>API: POST /api/v1/analysis multipart with Bearer token
+    API->>API: verify JWT, reject if more than 1 active job
+    API->>FS: stream upload to tmp_uploads/SID/ with running size check
+    API->>SVC: create_session(user, routine, options, file info)
+    SVC->>SVC: probe container, duration, decodable frames
+    alt invalid input
+        SVC-->>API: AppError FILE_TOO_LARGE, UNSUPPORTED_FORMAT, VIDEO_TOO_SHORT or ROUTINE_NOT_FOUND
+        API->>FS: delete tmp_uploads/SID/
+        API-->>FE: 4xx JSON error with code, message, hint
+        FE-->>U: show clear error banner
+    else valid input
+        SVC->>DB: INSERT analysis_session status queued
+        SVC->>Q: enqueue(session_id)
+        API-->>FE: 202 session_id, status_url
+        FE-->>U: show processing screen
+    end
+
+    par Frontend polling
+        loop every 1 to 2 seconds until done or failed
+            FE->>API: GET /analysis/SID/status
+            API->>DB: SELECT status, stage, progress, error
+            API-->>FE: 200 status, stage, progress_pct
+        end
+    and Background job
+        Q->>W: run(session_id)
+        W->>DB: status processing, stage validating
+        W->>PL: brightness check and detection check on sampled frames
+        alt no person or too dark
+            W->>DB: status failed, error_code NO_PERSON_DETECTED or LOW_LIGHT
+        else video usable
+            W->>PL: pose extraction on every frame, local only
+            W->>DB: stage pose_extraction with progress
+            W->>PL: preprocess, align with DTW, compute metrics
+            W->>DB: stage alignment, stage metrics
+            W->>PL: rank deviations, build template feedback
+            opt LLM enabled and API key present
+                W->>LLM: JSON of metrics and template text only
+                alt reply valid
+                    LLM-->>W: structured coaching text
+                else timeout or invalid reply
+                    LLM-->>W: error
+                    W->>W: keep template text
+                end
+            end
+            W->>PL: render skeleton videos, plus ghost_on_video if retain flag
+            W->>DB: INSERT metric_scores, feedback, joint_stats, warnings
+            W->>DB: status done, progress 100
+        end
+        W->>FS: finally delete tmp_uploads/SID/, or move to retained/ if opted in and done
+        W->>DB: set video_deleted_at when the upload was deleted
+    end
+
+    FE->>API: GET /analysis/SID/results
+    API->>DB: read scores, feedback, joints, warnings
+    API-->>FE: 200 results JSON with signed media URLs
+    FE->>API: GET /analysis/SID/media/ghost_overlay?st=token with Range header
+    API-->>FE: 206 partial video
+    FE->>API: GET /analysis/SID/report.pdf with Bearer token
+    API-->>FE: 200 PDF, vector charts only, no video frames
+    FE-->>U: dashboard, timeline, PDF download

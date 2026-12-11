@@ -1,0 +1,69 @@
+flowchart TB
+    LRN[/"Learner"/]
+    ADM[/"Admin"/]
+    LLM[/"External LLM API - optional"/]
+
+    P1("1.0 Authenticate and manage profile")
+    P2("2.0 Manage reference library and ingest")
+    P3("3.0 Validate upload and queue job")
+    P4("4.0 Extract and preprocess pose")
+    P5("5.0 Align and score")
+    P6("6.0 Generate feedback")
+    P7("7.0 Render videos and PDF")
+    P8("8.0 Clean up and apply retention")
+    P9("9.0 Progress, history and deletion")
+
+    D1[("D1 Users")]
+    D2[("D2 Reference library: rows, media, pose.json, beats")]
+    D3[("D3 Temp upload store")]
+    D4[("D4 Sessions, scores, feedback, warnings")]
+    D5[("D5 Results store: analysis.json, skeleton videos")]
+    D6[("D6 Retained videos - opt-in only")]
+
+    LRN -->|"credentials, profile edits"| P1
+    P1 -->|"JWT, profile"| LRN
+    P1 <-->|"user rows"| D1
+
+    ADM -->|"reference media and metadata"| P2
+    P2 -->|"ingest status"| ADM
+    P2 -->|"routine rows, media, pose.json, beats"| D2
+    D2 -->|"routine list and previews"| LRN
+
+    LRN -->|"video, music, routine id, difficulty, retain flag"| P3
+    D2 -->|"routine metadata"| P3
+    P3 -->|"raw upload"| D3
+    P3 -->|"session row status queued"| D4
+    P3 -->|"early errors: format, size, length"| LRN
+
+    D3 -->|"learner video"| P4
+    D2 -->|"reference pose"| P4
+    P4 -->|"normalised pose sequences"| P5
+    P4 -->|"learner pose.json"| D5
+    P4 -->|"stage and progress updates"| D4
+
+    D2 -->|"reference beats"| P5
+    P5 -->|"warping path, lag, per-joint deviations"| D5
+    P5 -->|"metric_scores, joint_stats, warnings"| D4
+    P5 -->|"scores and ranked deviations"| P6
+
+    P6 -->|"numbers and template text"| LLM
+    LLM -->|"coaching text JSON"| P6
+    P6 -->|"feedback rows"| D4
+
+    D5 -->|"pose, path, deviations"| P7
+    D6 -->|"retained frames, only if opted in"| P7
+    P7 -->|"skeleton-only videos"| D5
+    P7 -->|"results, signed media URLs, PDF"| LRN
+
+    P3 -->|"job id"| P8
+    P8 -->|"delete upload on success or failure"| D3
+    P8 -->|"move upload if retain flag"| D6
+    P8 -->|"final status done or failed with error code"| D4
+    D4 -->|"failure message and hint"| LRN
+
+    LRN -->|"history, chart and delete requests"| P9
+    D4 -->|"sessions and scores"| P9
+    P9 -->|"charts, streak, history"| LRN
+    P9 -->|"delete sessions"| D4
+    P9 -->|"delete files"| D5
+    P9 -->|"delete files"| D6

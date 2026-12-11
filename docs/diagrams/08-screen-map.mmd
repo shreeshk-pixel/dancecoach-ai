@@ -1,0 +1,15 @@
+flowchart LR
+    LAND["Landing /"] --> AN["Analyse /analyse"]
+    LAND --> LIB["Library /library"]
+    LAND --> LOGIN["Login /login"]
+    LIB -->|"Practise this routine"| AN
+    AN -->|"202 session id"| PROC["Processing view /results/:id while queued or processing"]
+    PROC -->|"status done"| RES["Results /results/:id"]
+    PROC -->|"status failed"| ERR["Error state with fix tips, back to Analyse"]
+    ERR --> AN
+    RES -->|"PDF"| PDF["Download report.pdf"]
+    RES --> PRO["Progress /progress"]
+    PRO -->|"open a past session"| RES
+    LOGIN --> PRF["Profile /profile"]
+    PRF -->|"delete data"| PRO
+    ADM["Admin panel inside Library, role admin only"] -.-> LIB
