@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { resolveApiUrl } from '../api/client'
 
 const SPEEDS = [0.25, 0.5, 0.75, 1]
 
@@ -67,7 +68,7 @@ const VideoPlayer = forwardRef(function VideoPlayer({ media, onTime }, ref) {
           </button>
         )}
       </div>
-      <video key={kind} ref={v} src={media[kind].url} controls playsInline onTimeUpdate={onTimeUpdate}
+      <video key={kind} ref={v} src={resolveApiUrl(media[kind].url)} controls playsInline onTimeUpdate={onTimeUpdate}
         className="w-full max-h-[560px] rounded-[14px] bg-base"
         aria-label={kind === 'ghost_overlay' ? 'Your skeleton with the reference as a teal ghost' : 'You on the left, reference on the right'} />
       <p className="text-xs text-muted">

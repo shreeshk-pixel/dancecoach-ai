@@ -4,6 +4,9 @@
  */
 const ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
 const BASE = `${ORIGIN}/api/v1`
+
+/** Prefix backend-relative URLs (videos, PDF reports) with VITE_API_BASE_URL when hosted separately. */
+export const resolveApiUrl = (url) => (url && url.startsWith('/') ? `${ORIGIN}${url}` : url)
 const TOKEN_KEY = 'dancecoach_token'
 
 export class ApiError extends Error {
@@ -62,7 +65,7 @@ export const api = {
   deleteRoutine: (id) => send('DELETE', `/routines/${id}`),
   /** Download the vector PDF report as a file (Authorization header or signed URL). */
   async downloadReport(url, name = 'dancecoach-report.pdf') {
-    const res = await fetch(url, { headers: headers() })
+    const res = await fetch(resolveApiUrl(url), { headers: headers() })
     if (!res.ok) await handle(res)
     const blob = await res.blob()
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
