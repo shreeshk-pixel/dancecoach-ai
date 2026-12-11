@@ -33,6 +33,16 @@ export default function Analyse() {
   const [error, setError] = useState(null)
   const [job, setJob] = useState(null)
   const abort = useRef(null)
+  const errorRef = useRef(null)
+
+  // On mobile the error banner sits above the fold while the user is looking at the
+  // "Start analysis" button, so bring it into view whenever an error appears.
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      errorRef.current.focus({ preventScroll: true })
+    }
+  }, [error])
 
   useEffect(() => {
     Promise.all([api.meta(), api.routines()])
@@ -91,7 +101,11 @@ export default function Analyse() {
     <div className="grid lg:grid-cols-[1fr_300px] gap-6 rise">
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Analyse your dance</h1>
-        <ErrorBanner error={error} onDismiss={() => setError(null)} />
+        {error && (
+          <div ref={errorRef} tabIndex={-1} className="outline-none scroll-mt-20">
+            <ErrorBanner error={error} onDismiss={() => setError(null)} />
+          </div>
+        )}
 
         <section className="card p-5" aria-labelledby="s1">
           <h2 id="s1" className="font-semibold mb-3"><span className="text-pink-400">1</span> Choose a routine</h2>
