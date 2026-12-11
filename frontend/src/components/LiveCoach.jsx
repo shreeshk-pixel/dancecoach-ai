@@ -55,7 +55,9 @@ export default function LiveCoach({ routineId, difficulty, mirror }) {
     const tok = tokenStore.get()
     if (tok) q.set('token', tok)
     const proto = window.location.protocol === 'https:' ? 'wss' : 'ws'
-    const sock = new WebSocket(`${proto}://${window.location.host}/api/v1/live?${q}`)
+    const apiOrigin = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+    const wsBase = apiOrigin ? apiOrigin.replace(/^http/, 'ws') : `${proto}://${window.location.host}`
+    const sock = new WebSocket(`${wsBase}/api/v1/live?${q}`)
     ws.current = sock
     sock.onmessage = (ev) => {
       const m = JSON.parse(ev.data)

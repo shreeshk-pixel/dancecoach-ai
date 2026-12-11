@@ -2,7 +2,8 @@
  * API client: fetch wrapper that adds the JWT (if signed in) and maps the backend error envelope to ApiError.
  * All requests go to the local backend (/api is proxied by Vite in development, by nginx in Docker).
  */
-const BASE = '/api/v1'
+const ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+const BASE = `${ORIGIN}/api/v1`
 const TOKEN_KEY = 'dancecoach_token'
 
 export class ApiError extends Error {
