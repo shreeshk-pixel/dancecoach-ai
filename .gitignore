@@ -23,6 +23,8 @@ data/references/
 *.sqlite3-*
 # Models and media (downloaded, licensed separately)
 models/
+# ...except the bundled AIST++ pure-NumPy models (small, required at runtime)
+!backend/dancecoach/ml/models/
 *.task
 backend/tests/benchmark_media/
 reference_library_src/

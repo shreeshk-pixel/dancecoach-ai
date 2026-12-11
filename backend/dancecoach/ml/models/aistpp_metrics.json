@@ -1,0 +1,1046 @@
+{
+ "generated_by": "DanceCoach AI /workspace/aistpp-training (train.py, build_dataset.py, make_metrics.py)",
+ "dataset": {
+  "name": "AIST++ (Li et al., ICCV 2021) built on the AIST Dance Video Database (Tsuchida et al., ISMIR 2019)",
+  "source_urls": [
+   "https://github.com/google/aistplusplus_dataset/releases/download/v1.0/keypoints3d.zip",
+   "https://github.com/google/aistplusplus_dataset/releases/download/v1.0/keypoints2d.zip",
+   "https://github.com/google/aistplusplus_dataset/releases/download/v1.0/splits.zip",
+   "https://github.com/google/aistplusplus_dataset/releases/download/v1.0/ignore_list.txt"
+  ],
+  "note_on_urls": "The storage.googleapis.com/aist_plusplus_public/*/annotations.zip URLs returned HTTP 403 on 2026-12-11; the official download page (google.github.io/aistplusplus_dataset/download.html) links to these GitHub release assets instead.",
+  "sha256": {
+   "keypoints3d.zip": "8b2a3bfcea233b8d1859a0dc93c7800a8f9e832136ef6828d0b3ddff640ddcfd",
+   "splits.zip": "38e2d47c81d245fdc0d65b3897b83db1693eea377edc13b30270e4928f4073ad",
+   "ignore_list.txt": "be44c54baa91a1aff18306da2f3fc44abd1adfbb32317ac9f9b1362685415339"
+  },
+  "license": "VERIFY: AIST++ annotations are described as CC BY 4.0 by the AIST++ project; the underlying AIST Dance Video DB has its own Terms of Use (research / non-commercial, attribution). aistplusplus_api code is Apache-2.0 (checked). Cite both papers.",
+  "keypoint_sequences_3d": 1408,
+  "genres": {
+   "gBR": 141,
+   "gHO": 141,
+   "gJB": 141,
+   "gJS": 141,
+   "gKR": 141,
+   "gLH": 141,
+   "gLO": 141,
+   "gMH": 141,
+   "gPO": 140,
+   "gWA": 140
+  },
+  "fps": 60,
+  "joint_format": "COCO-17 (13 body joints used: nose, shoulders, elbows, wrists, hips, knees, ankles)",
+  "split_used": "official AIST++ pose_train / pose_val / pose_test; ignore_list.txt sequences removed",
+  "split_sequence_counts_after_ignore_list": {
+   "train": 842,
+   "val": 70,
+   "test": 451
+  },
+  "removed_by_ignore_list": {
+   "train": 26,
+   "val": 0,
+   "test": 19
+  },
+  "dancers": {
+   "train": [
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "d07",
+    "d08",
+    "d10",
+    "d11",
+    "d13",
+    "d14",
+    "d16",
+    "d17",
+    "d19",
+    "d20",
+    "d22",
+    "d23",
+    "d25",
+    "d26",
+    "d28",
+    "d29"
+   ],
+   "val": [
+    "d01",
+    "d02",
+    "d04",
+    "d05",
+    "d07",
+    "d08",
+    "d10",
+    "d11",
+    "d13",
+    "d14",
+    "d16",
+    "d17",
+    "d19",
+    "d20",
+    "d22",
+    "d23",
+    "d25",
+    "d26",
+    "d28",
+    "d29"
+   ],
+   "test": [
+    "d03",
+    "d06",
+    "d09",
+    "d12",
+    "d15",
+    "d18",
+    "d21",
+    "d24",
+    "d27",
+    "d30"
+   ]
+  },
+  "dancer_disjoint": "test dancers (d03,d06,...,d30) never appear in train or val. NOTE: official pose_val shares dancers with train, so val scores (used for early stopping / model selection) are optimistic; only test numbers are reported as results.",
+  "crossmodal_splits_not_used_because": "crossmodal_test has only 20 sequences (2 per genre) and shares dancers with train"
+ },
+ "preprocessing": {
+  "target_fps": 15.0,
+  "window_s": 4.0,
+  "hop_s": 2.0,
+  "n_features": 163,
+  "invariances": "hip-midpoint centred (translation), divided by sequence-median torso length (scale), mirror + yaw/pitch augmentation at train time",
+  "train_inputs_form": "keypoints3d_optim projections (2 views/seq) + real keypoints2d detections (3 random cameras/seq), each clean + 5 synthetic perturbations",
+  "train_inputs_style": "real AIST++ keypoints2d detections from 9 real cameras (subsampled to 30 fps) + 4 augmented orthographic projections of keypoints3d_optim per train sequence"
+ },
+ "style_model": {
+  "task": "10-genre classification",
+  "architecture": "MLP 163-256-128-10 ReLU, dropout, L2, Adam, early stopping on val clip macro-F1",
+  "params": 76170,
+  "selected_config": {
+   "hidden": [
+    256,
+    128
+   ],
+   "dropout": 0.4,
+   "l2": 0.0001,
+   "best_epoch": 39,
+   "val_clip_macro_f1": 0.9871838430902059
+  },
+  "hyperparameter_grid_val": [
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.9808205072570836,
+    "best_epoch": 30
+   },
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9712561548911287,
+    "best_epoch": 9
+   },
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.4,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.9753954215421331,
+    "best_epoch": 37
+   },
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.4,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9720091769609216,
+    "best_epoch": 65
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.2,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.9871489485130344,
+    "best_epoch": 50
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.2,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9853417651138308,
+    "best_epoch": 39
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.4,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.9871838430902059,
+    "best_epoch": 39
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.4,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9798226777157193,
+    "best_epoch": 31
+   },
+   {
+    "hidden": [
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.9689641421535267,
+    "best_epoch": 36
+   },
+   {
+    "hidden": [
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9628020302186358,
+    "best_epoch": 30
+   },
+   {
+    "hidden": [
+     64
+    ],
+    "dropout": 0.4,
+    "l2": 0.0001,
+    "val_clip_macro_f1": 0.964502358049177,
+    "best_epoch": 40
+   },
+   {
+    "hidden": [
+     64
+    ],
+    "dropout": 0.4,
+    "l2": 0.001,
+    "val_clip_macro_f1": 0.9558968567888224,
+    "best_epoch": 55
+   }
+  ],
+  "test_window_level_top1": 0.7652199863574352,
+  "test_all_clips": {
+   "n_clips": 4398,
+   "top1_accuracy": 0.8537971805366076,
+   "top3_accuracy": 0.9636198271941792,
+   "macro_f1": 0.8515891601847436,
+   "per_genre_f1": {
+    "gBR": 0.8372827804107424,
+    "gPO": 0.611353711790393,
+    "gLO": 0.9423868312757202,
+    "gMH": 0.7670682730923695,
+    "gLH": 0.7126436781609196,
+    "gHO": 0.8654970760233918,
+    "gWA": 0.9181141439205955,
+    "gKR": 0.9441964285714286,
+    "gJS": 0.9369565217391305,
+    "gJB": 0.9803921568627451
+   },
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     265,
+     0,
+     1,
+     46,
+     11,
+     24,
+     0,
+     0,
+     0,
+     3
+    ],
+    [
+     0,
+     210,
+     23,
+     15,
+     163,
+     0,
+     22,
+     4,
+     31,
+     2
+    ],
+    [
+     0,
+     0,
+     458,
+     2,
+     0,
+     0,
+     1,
+     3,
+     4,
+     0
+    ],
+    [
+     15,
+     0,
+     0,
+     382,
+     20,
+     42,
+     0,
+     11,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     3,
+     47,
+     372,
+     46,
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     24,
+     0,
+     444,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     10,
+     0,
+     0,
+     0,
+     370,
+     5,
+     4,
+     1
+    ],
+    [
+     1,
+     0,
+     6,
+     10,
+     8,
+     0,
+     2,
+     423,
+     0,
+     0
+    ],
+    [
+     0,
+     7,
+     2,
+     0,
+     0,
+     0,
+     10,
+     0,
+     431,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     9,
+     0,
+     0,
+     400
+    ]
+   ]
+  },
+  "test_real2d_clips": {
+   "n_clips": 3947,
+   "top1_accuracy": 0.8479858120091208,
+   "top3_accuracy": 0.960983025082341,
+   "macro_f1": 0.8445548700675966,
+   "per_genre_f1": {
+    "gBR": 0.8290909090909091,
+    "gPO": 0.5818181818181818,
+    "gLO": 0.9372862029646523,
+    "gMH": 0.7631874298540965,
+    "gLH": 0.7056323060573858,
+    "gHO": 0.8614393125671321,
+    "gWA": 0.9120879120879121,
+    "gKR": 0.9417596034696406,
+    "gJS": 0.9336550060313631,
+    "gJB": 0.9795918367346939
+   },
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     228,
+     0,
+     1,
+     40,
+     9,
+     23,
+     0,
+     0,
+     0,
+     3
+    ],
+    [
+     0,
+     176,
+     22,
+     14,
+     153,
+     0,
+     22,
+     4,
+     30,
+     2
+    ],
+    [
+     0,
+     0,
+     411,
+     2,
+     0,
+     0,
+     1,
+     3,
+     4,
+     0
+    ],
+    [
+     15,
+     0,
+     0,
+     340,
+     17,
+     41,
+     0,
+     10,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     3,
+     43,
+     332,
+     43,
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     20,
+     0,
+     401,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     10,
+     0,
+     0,
+     0,
+     332,
+     5,
+     3,
+     1
+    ],
+    [
+     1,
+     0,
+     6,
+     9,
+     7,
+     0,
+     2,
+     380,
+     0,
+     0
+    ],
+    [
+     0,
+     6,
+     2,
+     0,
+     0,
+     0,
+     10,
+     0,
+     387,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     8,
+     0,
+     0,
+     360
+    ]
+   ]
+  },
+  "test_proj3d_front_clips": {
+   "n_clips": 451,
+   "top1_accuracy": 0.9046563192904656,
+   "top3_accuracy": 0.9866962305986696,
+   "macro_f1": 0.90876088261857,
+   "per_genre_f1": {
+    "gBR": 0.891566265060241,
+    "gPO": 0.8292682926829268,
+    "gLO": 0.9894736842105263,
+    "gMH": 0.8,
+    "gLH": 0.7766990291262136,
+    "gHO": 0.9052631578947369,
+    "gWA": 0.9743589743589743,
+    "gKR": 0.9662921348314607,
+    "gJS": 0.967032967032967,
+    "gJB": 0.9876543209876543
+   },
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     37,
+     0,
+     0,
+     6,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     34,
+     1,
+     1,
+     10,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     47,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     42,
+     3,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     4,
+     40,
+     3,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     4,
+     0,
+     43,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     38,
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     43,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     44,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     40
+    ]
+   ]
+  },
+  "test_real2d_sBM_clips": {
+   "n_clips": 3344,
+   "top1_accuracy": 0.8504784688995215,
+   "top3_accuracy": 0.9632177033492823,
+   "macro_f1": 0.849402138008632,
+   "per_genre_f1": {
+    "gBR": 0.8491379310344828,
+    "gPO": 0.6343283582089553,
+    "gLO": 0.9292389853137517,
+    "gMH": 0.7447916666666666,
+    "gLH": 0.7086614173228346,
+    "gHO": 0.8633461047254151,
+    "gWA": 0.9114754098360656,
+    "gKR": 0.9309838472834068,
+    "gJS": 0.9351724137931035,
+    "gJB": 0.9868852459016394
+   }
+  },
+  "test_real2d_sFM_clips": {
+   "n_clips": 603,
+   "top1_accuracy": 0.8341625207296849,
+   "top3_accuracy": 0.9485903814262023,
+   "macro_f1": 0.8083686998408212,
+   "per_genre_f1": {
+    "gBR": 0.7209302325581395,
+    "gPO": 0.17391304347826086,
+    "gLO": 0.984375,
+    "gMH": 0.8780487804878049,
+    "gLH": 0.6927374301675978,
+    "gHO": 0.8513513513513513,
+    "gWA": 0.9152542372881356,
+    "gKR": 1.0,
+    "gJS": 0.9230769230769231,
+    "gJB": 0.944
+   }
+  },
+  "test_real2d_per_sequence_9view_avg": {
+   "n_clips": 446,
+   "top1_accuracy": 0.899103139013453,
+   "top3_accuracy": 0.9775784753363229,
+   "macro_f1": 0.9002573862520442,
+   "per_genre_f1": {
+    "gBR": 0.9090909090909091,
+    "gPO": 0.676056338028169,
+    "gLO": 0.9791666666666666,
+    "gMH": 0.8333333333333334,
+    "gLH": 0.7339449541284404,
+    "gHO": 0.8932038834951457,
+    "gWA": 1.0,
+    "gKR": 0.9777777777777777,
+    "gJS": 1.0,
+    "gJB": 1.0
+   }
+  },
+  "baseline_logreg_C0.1": {
+   "test_real2d_top1": 0.7788193564732708,
+   "test_real2d_macro_f1": 0.7787357800192436
+  }
+ },
+ "form_model": {
+  "task": "Pro-form similarity = P(clean); 6-way clean vs SYNTHETIC perturbation type",
+  "IMPORTANT": "Negatives are SYNTHETIC perturbations (timing_lag, arm_drop, knee_collapse, torso_slouch, low_energy) applied in 3D to REAL AIST++ professional sequences, then projected. Positives are the unmodified real pro sequences. These metrics measure detection of these synthetic perturbations on unseen dancers - NOT validated on real amateur/beginner dancing.",
+  "perturbation_params": {
+   "timing_lag": "arms (relative to shoulders) delayed 0.25-0.6 s",
+   "arm_drop": "one/both arms blended 50-80% toward hanging",
+   "knee_collapse": "knees moved 60-100% of lateral offset toward midline",
+   "torso_slouch": "upper body rotated 20-35 deg forward about hips (+/- side lean)",
+   "low_energy": "pose and hip path amplitude damped to 35-60% around the mean"
+  },
+  "architecture": "MLP 163-256-128-6",
+  "params": 75654,
+  "selected_config": {
+   "hidden": [
+    256,
+    128
+   ],
+   "dropout": 0.2,
+   "l2": 0.0001,
+   "best_epoch": 26,
+   "val_clip_auroc": 0.9928739558936611
+  },
+  "hyperparameter_grid_val": [
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.0001,
+    "val_clip_auroc": 0.9917586771620266,
+    "best_epoch": 54
+   },
+   {
+    "hidden": [
+     128,
+     64
+    ],
+    "dropout": 0.2,
+    "l2": 0.001,
+    "val_clip_auroc": 0.9883482721984491,
+    "best_epoch": 31
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.2,
+    "l2": 0.0001,
+    "val_clip_auroc": 0.9928739558936611,
+    "best_epoch": 26
+   },
+   {
+    "hidden": [
+     256,
+     128
+    ],
+    "dropout": 0.2,
+    "l2": 0.001,
+    "val_clip_auroc": 0.9907138370871267,
+    "best_epoch": 26
+   }
+  ],
+  "threshold_p_clean_from_val": 0.57,
+  "test_window_auroc_clean_vs_perturbed": 0.9716510806707565,
+  "test_all_clips": {
+   "n_clips": 11320,
+   "auroc_clean_vs_perturbed": 0.9736219757808684,
+   "f1_perturbed_detection": 0.9588264165348749,
+   "clean_false_alarm_rate": 0.19945848375451264,
+   "perturbed_detection_rate": 0.9656195079086116,
+   "recall_by_perturbation": {
+    "timing_lag": 0.9250902527075813,
+    "arm_drop": 0.9927797833935018,
+    "knee_collapse": 0.9972924187725631,
+    "torso_slouch": 0.9170056956875509,
+    "low_energy": 0.9812550937245313
+   },
+   "auroc_by_perturbation": {
+    "timing_lag": 0.9466916436419086,
+    "arm_drop": 0.9907496065698758,
+    "knee_collapse": 0.9963786915638156,
+    "torso_slouch": 0.9448793888959061,
+    "low_energy": 0.9790160615983924
+   },
+   "6class_accuracy": 0.896113074204947,
+   "6class_macro_f1": 0.8957288185989919,
+   "6class_confusion_rows_true_cols_pred": [
+    [
+     1905,
+     98,
+     44,
+     3,
+     151,
+     15
+    ],
+    [
+     276,
+     1811,
+     67,
+     0,
+     50,
+     12
+    ],
+    [
+     26,
+     140,
+     2043,
+     0,
+     3,
+     4
+    ],
+    [
+     8,
+     0,
+     0,
+     2206,
+     1,
+     1
+    ],
+    [
+     130,
+     11,
+     16,
+     1,
+     1070,
+     1
+    ],
+    [
+     41,
+     12,
+     32,
+     3,
+     30,
+     1109
+    ]
+   ]
+  },
+  "test_real2d_camera_clips": {
+   "n_clips": 5908,
+   "auroc_clean_vs_perturbed": 0.9899928203619439,
+   "f1_perturbed_detection": 0.9700043159257661,
+   "clean_false_alarm_rate": 0.13622526636225266,
+   "perturbed_detection_rate": 0.97845015237266,
+   "recall_by_perturbation": {
+    "timing_lag": 0.9908675799086758,
+    "arm_drop": 0.9946727549467276,
+    "knee_collapse": 0.9984779299847792,
+    "torso_slouch": 0.7951070336391437,
+    "low_energy": 0.9661538461538461
+   },
+   "auroc_by_perturbation": {
+    "timing_lag": 0.9952820462922422,
+    "arm_drop": 0.9960091996043082,
+    "knee_collapse": 0.9991937893983306,
+    "torso_slouch": 0.9181666271021556,
+    "low_energy": 0.9793513640088982
+   },
+   "6class_accuracy": 0.9128300609343263,
+   "6class_macro_f1": 0.8839726699569178,
+   "6class_confusion_rows_true_cols_pred": [
+    [
+     1184,
+     20,
+     25,
+     3,
+     76,
+     6
+    ],
+    [
+     25,
+     1237,
+     46,
+     0,
+     4,
+     2
+    ],
+    [
+     11,
+     138,
+     1162,
+     0,
+     2,
+     1
+    ],
+    [
+     2,
+     0,
+     0,
+     1311,
+     0,
+     1
+    ],
+    [
+     83,
+     7,
+     14,
+     1,
+     221,
+     1
+    ],
+    [
+     18,
+     2,
+     15,
+     3,
+     9,
+     278
+    ]
+   ]
+  },
+  "test_proj3d_clips": {
+   "n_clips": 5412,
+   "auroc_clean_vs_perturbed": 0.9447338017020565,
+   "f1_perturbed_detection": 0.9474032418127688,
+   "clean_false_alarm_rate": 0.2915742793791574,
+   "perturbed_detection_rate": 0.952549889135255,
+   "recall_by_perturbation": {
+    "timing_lag": 0.8292682926829268,
+    "arm_drop": 0.9900221729490022,
+    "knee_collapse": 0.9955654101995566,
+    "torso_slouch": 0.9611973392461197,
+    "low_energy": 0.9866962305986696
+   },
+   "auroc_by_perturbation": {
+    "timing_lag": 0.825787483837346,
+    "arm_drop": 0.9801451320298328,
+    "knee_collapse": 0.9899975909656294,
+    "torso_slouch": 0.9532450676250361,
+    "low_energy": 0.9744937340524382
+   },
+   "6class_accuracy": 0.8778640059127863,
+   "6class_macro_f1": 0.8767961265403376,
+   "6class_confusion_rows_true_cols_pred": [
+    [
+     721,
+     78,
+     19,
+     0,
+     75,
+     9
+    ],
+    [
+     251,
+     574,
+     21,
+     0,
+     46,
+     10
+    ],
+    [
+     15,
+     2,
+     881,
+     0,
+     1,
+     3
+    ],
+    [
+     6,
+     0,
+     0,
+     895,
+     1,
+     0
+    ],
+    [
+     47,
+     4,
+     2,
+     0,
+     849,
+     0
+    ],
+    [
+     23,
+     10,
+     17,
+     0,
+     21,
+     831
+    ]
+   ]
+  }
+ },
+ "form_model_iteration_history": {
+  "v1_trained_on_proj3d_only": {
+   "test_proj3d_clip_auroc": 0.95204571265628,
+   "real2d_camera_clean_test_clips_false_alarm_rate": 0.6926779832784393,
+   "verdict": "rejected - real camera detection noise was flagged as bad form in 69% of genuinely clean pro clips"
+  },
+  "v2_exported": "added the same 5 perturbations applied directly to real 2D camera detections (clean + perturbed in both domains), retrained; selected on val, test evaluated once"
+ },
+ "model_file_sizes_kb": {
+  "aistpp_style_model.npz": 281.2,
+  "aistpp_form_model.npz": 279.5
+ },
+ "inference_benchmark_box_cpu": {
+  "model_load_peak_mb": 1.027,
+  "mediapipe_30fps_15s_(450,33,4)": {
+   "end_to_end_ms_median": 3.658,
+   "end_to_end_ms_p95": 4.11,
+   "mlp_only_ms_median": 0.1253,
+   "peak_python_alloc_mb": 0.593
+  },
+  "mediapipe_30fps_60s_(1800,33,4)": {
+   "end_to_end_ms_median": 7.947,
+   "end_to_end_ms_p95": 9.327,
+   "mlp_only_ms_median": 0.2245,
+   "peak_python_alloc_mb": 2.257
+  },
+  "aist3d_60fps_real_(720, 17, 3)": {
+   "end_to_end_ms_median": 3.945,
+   "end_to_end_ms_p95": 4.142,
+   "mlp_only_ms_median": 0.113,
+   "peak_python_alloc_mb": 1.054
+  }
+ },
+ "inference_note": "Measured on this Linux box CPU with numpy only; 'mlp_only' = both MLP forward passes, 'end_to_end' includes 13-joint preprocessing + feature extraction. MediaPipe pose extraction itself is not included."
+}

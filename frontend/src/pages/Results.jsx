@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api/client.js'
+import AiInsights from '../components/AiInsights.jsx'
 import BodyHeatmap from '../components/BodyHeatmap.jsx'
 import CoachingPanel from '../components/CoachingPanel.jsx'
 import ErrorBanner from '../components/ErrorBanner.jsx'
@@ -92,6 +93,8 @@ export default function Results() {
         <h2 id="coach" className="font-semibold mb-3 text-xl">Coaching</h2>
         <CoachingPanel coaching={data.coaching} onPick={pick} />
       </section>
+
+      {data.ai_insights && <AiInsights insights={data.ai_insights} />}
 
       <section id="player" className="card p-5">
         <h2 className="font-semibold mb-3">Skeleton video</h2>

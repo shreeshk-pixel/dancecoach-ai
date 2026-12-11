@@ -31,6 +31,7 @@ from .metrics.body_movement import body_movement_score
 from .metrics.rhythm import rhythm_score
 from .metrics.synchronization import synchronization_score
 from .feedback import generate_feedback
+from .ml.style_form_model import compute_ai_insights
 from .mistakes import classify_mistakes
 from .timeline import problem_candidates
 from .pose_types import PoseSequence
@@ -91,6 +92,7 @@ class AnalysisOutput:
     timeline: list[dict] = field(default_factory=list)
     coaching: dict | None = None
     mistakes: dict | None = None
+    ai_insights: dict | None = None
 
 
 def _noop(stage: str, pct: int) -> None:
@@ -227,6 +229,11 @@ def run_analysis(video_path: Path, ref_seq: PoseSequence, results_dir: Path, dif
     if seq.detected_ratio < s.low_detection_warn_ratio:
         warnings["LOW_DETECTION_RATE"] = {"detected_ratio": round(seq.detected_ratio, 3)}
 
+    # Optional AIST++-trained style / pro-form insights (numbers only; never raises, None if clip too short).
+    t = time.perf_counter()
+    ai_insights = compute_ai_insights(seq.landmarks, seq.fps, seq.width, seq.height)
+    timings["ai_insights"] = time.perf_counter() - t
+
     t = time.perf_counter()
     progress("preprocessing", 70)
     try:
@@ -287,6 +294,7 @@ def run_analysis(video_path: Path, ref_seq: PoseSequence, results_dir: Path, dif
         "timeline": c.timeline,
         "coaching": c.coaching,
         "mistakes": c.mistakes,
+        "ai_insights": ai_insights,
         "snapshots": pose_snapshots(user.xyz, user.valid, c.ref_xyz, c.ref_valid, c.timeline, user.fps),
         "timings_s": {k: round(v, 3) for k, v in timings.items()},
         "source": {"fps": seq.fps, "frames_processed": seq.frame_count, "detected_ratio": round(seq.detected_ratio, 3)},
@@ -294,7 +302,7 @@ def run_analysis(video_path: Path, ref_seq: PoseSequence, results_dir: Path, dif
     (results_dir / "analysis.json").write_text(json.dumps(analysis), encoding="utf-8")
     joint_stats = {k: v.__dict__ for k, v in pr.joint_stats.items()}
     return AnalysisOutput(c.metrics, c.overall, joint_stats, warnings, round(pr0.duration_s, 3), media, timings,
-                          timeline=c.timeline, coaching=c.coaching, mistakes=c.mistakes)
+                          timeline=c.timeline, coaching=c.coaching, mistakes=c.mistakes, ai_insights=ai_insights)
 
 
 def pose_snapshots(uxyz: np.ndarray, uvalid: np.ndarray, rxyz: np.ndarray, rvalid: np.ndarray, timeline: list[dict],

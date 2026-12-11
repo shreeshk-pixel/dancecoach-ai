@@ -212,7 +212,7 @@ def build_results(ctx: AppContext, s: AnalysisSession) -> ResultsResponse:
         pdf_url=f"/api/v1/analysis/{s.id}/report.pdf{q}", disclaimer=DISCLAIMER,
         series=analysis.get("series"), beats_s=analysis.get("beats_s", []),
         velocity_peaks_s=analysis.get("velocity_peaks_s", []), alignment=analysis.get("alignment"),
-        mistakes=analysis.get("mistakes"))
+        mistakes=analysis.get("mistakes"), ai_insights=analysis.get("ai_insights"))
 
 
 def build_coaching(ctx: AppContext, s: AnalysisSession, analysis: dict) -> dict | None:

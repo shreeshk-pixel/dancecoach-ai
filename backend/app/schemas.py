@@ -152,3 +152,4 @@ class ResultsResponse(BaseModel):
     velocity_peaks_s: list[float] = []
     alignment: dict[str, Any] | None = None
     mistakes: dict[str, Any] | None = None
+    ai_insights: dict[str, Any] | None = None
